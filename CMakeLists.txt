@@ -37,15 +37,17 @@ if(CMAKE_SYSTEM_NAME STREQUAL "WindowsPhone" OR CMAKE_SYSTEM_NAME STREQUAL "Wind
 	)
 endif()
 
+include(GNUInstallDirs)
+
 if(ENABLE_STATIC)
 	add_library(sqlite3 STATIC ${SOURCE_FILES})
 else()
 	add_library(sqlite3 SHARED ${SOURCE_FILES})
 	if(MSVC)
 		add_definitions("-DSQLITE_API=__declspec(dllexport)")
-		if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-			install(FILES ${CMAKE_CURRENT_BINARY_DIR}/Debug/sqlite3.pdb
-				DESTINATION bin
+		if(CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+			install(FILES $<TARGET_PDB_FILE:sqlite3>
+				DESTINATION ${CMAKE_INSTALL_BINDIR}
 				PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
 			)
 		endif()
@@ -53,8 +55,6 @@ else()
 endif()
 
 target_link_libraries(sqlite3 ${CMAKE_DL_LIBS})
-
-include(GNUInstallDirs)
 
 install(TARGETS sqlite3
 	RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
